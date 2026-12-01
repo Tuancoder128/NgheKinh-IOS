@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M5.6,12a6.4,6.4 0,1 0,12.8,0a6.4,6.4 0,1 0,-12.8,0Z" fill="#FFFFFF" fill-opacity="0.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12,10.3V5.6M12,13.7V18.4M10.3,12H5.6M13.7,12H18.4M10.8,10.8L7.5,7.5M13.2,13.2L16.5,16.5M13.2,10.8L16.5,7.5M10.8,13.2L7.5,16.5" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12,5.6V3.4M12,18.4V20.6M5.6,12H3.4M18.4,12H20.6M7.5,7.5L5.9,5.9M16.5,16.5L18.1,18.1M16.5,7.5L18.1,5.9M7.5,16.5L5.9,18.1" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10.2,12a1.8,1.8 0,1 0,3.6,0a1.8,1.8 0,1 0,-3.6,0ZM11,2.5a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM11,21.5a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM1.5,12a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM20.5,12a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM4.3,5.3a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM17.7,18.7a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM17.7,5.3a1,1 0,1 0,2,0a1,1 0,1 0,-2,0ZM4.3,18.7a1,1 0,1 0,2,0a1,1 0,1 0,-2,0Z" fill="#FFFFFF"/>
+</svg>
