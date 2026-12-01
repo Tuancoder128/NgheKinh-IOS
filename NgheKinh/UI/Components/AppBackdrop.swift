@@ -3,16 +3,18 @@ import SwiftUI
 /**
  Nền sau các màn hình chính, giản dị cho dịu mắt: màu nền trơn, ánh sáng ấm rất nhẹ toả từ giữa mép trên, và một đoá
  sen nét mảnh trên mặt nước, màu vàng đồng mờ, nằm giữa ngay trên các thanh ở đáy. [bottomInset] là phần đáy bị thanh
- điều hướng và thanh phát nhỏ đè lên. Nền nằm yên, danh sách cuộn bên trên.
+ điều hướng và thanh phát nhỏ đè lên; không ghi thì lấy phần đáy ngoài vùng an toàn (RootView thêm các thanh ở đáy
+ vào vùng an toàn của màn hình). Nền nằm yên, danh sách cuộn bên trên.
  */
 struct AppBackdrop: View {
-    var bottomInset: CGFloat
+    var bottomInset: CGFloat?
     @Environment(\.appColors) private var colors
 
     var body: some View {
         let light = colors.isDark ? Color(argb: 0x12E8_C27A) : Color(argb: 0x59F0_D6A6)
         let lotus = colors.isDark ? Color(argb: 0x47D9_B26E) : Color(argb: 0x52A9_773A)
         GeometryReader { geometry in
+            let bottomInset = self.bottomInset ?? geometry.safeAreaInsets.bottom
             let width = min(geometry.size.width * 0.6, 280)
             let height = width * 76 / 120
             ZStack(alignment: .topLeading) {

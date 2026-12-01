@@ -1,0 +1,45 @@
+# Tạo lại NgheKinh.xcodeproj bằng XcodeGen (https://github.com/yonaskolb/XcodeGen) khi cần:
+#   brew install xcodegen && xcodegen generate
+# Dự án có sẵn trong repo dùng thư mục đồng bộ của Xcode 16, nên thường không cần chạy lệnh này.
+name: NgheKinh
+options:
+  bundleIdPrefix: vn.nghekinh
+  developmentLanguage: vi
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  NgheKinh:
+    type: application
+    platform: iOS
+    sources:
+      - path: NgheKinh
+        excludes:
+          - Config/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: vn.nghekinh.app
+        PRODUCT_NAME: NgheKinh
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: NgheKinh/Config/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+schemes:
+  NgheKinh:
+    build:
+      targets:
+        NgheKinh: all
+    run:
+      config: Debug
+    archive:
+      config: Release
