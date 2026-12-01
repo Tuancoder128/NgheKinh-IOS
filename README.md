@@ -46,9 +46,15 @@ Muốn tạo lại file dự án thì dùng XcodeGen: `brew install xcodegen && 
 
 ## Khác với bản Android
 
-- Không dùng nút âm lượng làm "Câu tiếp", không có cửa sổ nổi cho video: iPhone không cho làm.
-- Nhắc giờ được hẹn sẵn cho 30 ngày tới, mỗi lần mở lại hay ra khỏi app thì hẹn lại.
-- Audio chỉ lưu vào máy khi đang dùng Wi-Fi.
-- Video YouTube chỉ phát bằng trình phát chính thức của YouTube (như bản phát hành Android); video trong "Nghe gần
-  đây" mở bằng app YouTube.
-- Câu dài hơn cả màn hình (chữ rất to) thì chỉ cuộn tới đầu câu, chưa cuộn theo từng hàng chữ đang đọc như bản Android.
+- Nút âm lượng (và remote chụp ảnh Bluetooth) không dùng làm "Câu tiếp": iPhone không có cách chính thức để app bắt
+  nút âm lượng; cách lách thì App Store từ chối (mục 2.5.9: không được đổi chức năng nút âm lượng).
+- Rời app khi đang phát không hiện cửa sổ nổi có ảnh bìa như Android: iPhone chỉ cho cửa sổ nổi với video. Bài kinh vẫn
+  phát tiếp, điều khiển ở màn hình khoá, Trung tâm điều khiển và Dynamic Island.
+- Thẻ mất mạng không có nút "Bật Wi-Fi, 4G": iPhone không cho app mở thẳng trang Wi-Fi, nên thẻ ghi cách bật.
+- Không có quyền "Báo thức và lời nhắc" và thẻ "Thông báo khi đang phát": iPhone nhắc đúng giờ sẵn, điều khiển phát
+  luôn có ở màn hình khoá.
+- Nhắc giờ được hẹn sẵn cho 60 ngày tới (mỗi app giữ được tối đa 64 lời nhắc chờ), mỗi lần mở lại hay ra khỏi app thì
+  hẹn lại; Android thì tới giờ mới soạn lời nhắc.
+- Audio chỉ lưu vào máy khi đang dùng Wi-Fi, tải trọn bài sau 30 giây nghe; Android lưu ngay phần đang phát ở mọi mạng.
+- Video YouTube chỉ phát bằng trình phát chính thức của YouTube, như bản phát hành Android (trình phát trong app chỉ có
+  ở bản thử nghiệm Android); video trong "Nghe gần đây" mở bằng app YouTube.

@@ -52,8 +52,9 @@ struct AppColors: Equatable {
         onSecondaryContainer: Color(argb: 0xFF2E_1A09),
         tertiary: Color(argb: 0xFF5E_7B5A),
         onTertiary: .white,
-        tertiaryContainer: Color(argb: 0xFFDC_EBD5),
-        onTertiaryContainer: Color(argb: 0xFF1A_2E17),
+        // Bản Android không đặt hai màu này nên dùng màu mặc định của Material 3 (hồng nhạt); giữ y như vậy.
+        tertiaryContainer: Color(argb: 0xFFFF_D8E4),
+        onTertiaryContainer: Color(argb: 0xFF31_111D),
         background: Color(argb: 0xFFFB_F6EE),
         onBackground: Color(argb: 0xFF22_1A13),
         surface: Color(argb: 0xFFFB_F6EE),
@@ -86,8 +87,9 @@ struct AppColors: Equatable {
         onSecondaryContainer: Color(argb: 0xFFF6_DEC6),
         tertiary: Color(argb: 0xFFA9_C8A3),
         onTertiary: Color(argb: 0xFF17_3519),
-        tertiaryContainer: Color(argb: 0xFF2F_4A2C),
-        onTertiaryContainer: Color(argb: 0xFFD2_E8CB),
+        // Như giao diện Sáng: màu mặc định của Material 3, như bản Android.
+        tertiaryContainer: Color(argb: 0xFF63_3B48),
+        onTertiaryContainer: Color(argb: 0xFFFF_D8E4),
         background: Color(argb: 0xFF20_1A15),
         onBackground: Color(argb: 0xFFF4_ECE1),
         surface: Color(argb: 0xFF20_1A15),

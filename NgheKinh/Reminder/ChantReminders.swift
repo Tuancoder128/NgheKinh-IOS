@@ -3,12 +3,12 @@ import UserNotifications
 
 /**
  Nhắc tụng kinh bằng thông báo: mỗi ngày đúng giờ đã chọn, và vào ngày rằm, mùng 1, ngày vía (kèm bài kinh hợp ngày).
- iPhone không cho chạy mã lúc tới giờ nhắc, nên hẹn sẵn từng ngày trong 30 ngày tới, mỗi ngày một lời nhắc đã soạn sẵn
- (ngày đặc biệt, bài đang tụng dở); mỗi lần mở lại thì hẹn lại cho đúng.
+ iPhone không cho chạy mã lúc tới giờ nhắc, nên hẹn sẵn từng ngày trong 60 ngày tới (mỗi app giữ được tối đa 64 lời nhắc
+ chờ), mỗi ngày một lời nhắc đã soạn sẵn (ngày đặc biệt, bài đang tụng dở); mỗi lần mở lại, ra khỏi app thì hẹn lại.
  */
 @MainActor
 final class ChantReminders {
-    private static let daysAhead = 30
+    private static let daysAhead = 60
     private static let identifierPrefix = "nhac-tung-kinh-"
     /// Khoá trong thông báo: mã bài tụng cần mở khi chạm vào.
     static let chantIdKey = "chantId"

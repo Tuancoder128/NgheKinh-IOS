@@ -384,12 +384,67 @@ struct TextSizeButtons: View {
 
 // MARK: - Các dòng
 
+/// Tên khung cuộn chứa các dòng, để đo vị trí các dòng và hàng chữ đang đọc trong khung.
+private let readingSpace = "reading-lines"
+/// Mốc đặt ở hàng chữ đang đọc, để cuộn tới.
+private let readingRowAnchor = "reading-row"
+
 /// Vị trí (trong khung cuộn) của các dòng đang dựng, để biết các dòng đang thấy.
 private struct LineFramesKey: PreferenceKey {
     static let defaultValue: [Int: ClosedRange<CGFloat>] = [:]
 
     static func reduce(value: inout [Int: ClosedRange<CGFloat>], nextValue: () -> [Int: ClosedRange<CGFloat>]) {
         value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+    }
+}
+
+/// Hàng chữ đang đọc: thuộc dòng nào, cách đầu dòng bao xa, và đang nằm ở đâu trong khung cuộn.
+struct ReadingRowInfo: Equatable {
+    let line: Int
+    let offset: CGFloat
+    let top: CGFloat
+}
+
+private struct ReadingRowKey: PreferenceKey {
+    static let defaultValue: ReadingRowInfo? = nil
+
+    static func reduce(value: inout ReadingRowInfo?, nextValue: () -> ReadingRowInfo?) {
+        value = nextValue() ?? value
+    }
+}
+
+/// Chiều cao phần đã đọc của dòng đang đọc.
+private struct ReadPartHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// Nhớ hàng chữ đang đọc lần trước, không làm màn hình vẽ lại: chỉ cuộn khi chữ sang hàng mới, không khi người đọc cuộn.
+final class ReadingRowTracker {
+    private var line = -1
+    private var offset: CGFloat = -1
+
+    /// Hàng chữ đang đọc vừa đổi (sang dòng khác, hay xuống hàng trong dòng).
+    func moved(_ info: ReadingRowInfo) -> Bool {
+        guard info.line != line || abs(info.offset - offset) > 1 else { return false }
+        line = info.line
+        offset = info.offset
+        return true
+    }
+}
+
+/**
+ Dòng dài (văn xuôi, chữ to) có thể cao hơn khung: chữ vừa xuống hàng mới trong dòng mà hàng đó đã quá nửa khung (phần
+ dưới có thể bị các nút che) thì cuộn cho hàng đó lên lại khoảng một phần ba khung.
+ */
+private func followReadingRow(_ info: ReadingRowInfo?, tracker: ReadingRowTracker, height: CGFloat,
+                              proxy: ScrollViewProxy) {
+    guard let info, tracker.moved(info), info.offset > 0, info.top > height / 2 else { return }
+    withAnimation(.easeInOut(duration: 0.35)) {
+        proxy.scrollTo(readingRowAnchor, anchor: UnitPoint(x: 0.5, y: 0.33))
     }
 }
 
@@ -419,8 +474,7 @@ struct ReadingLinesList<Header: View, BelowLine: View>: View {
     let belowLine: (Int) -> BelowLine
 
     @State private var lastVisible: ClosedRange<Int>? = nil
-    private static let space = "reading-lines"
-    private var space: String { Self.space }
+    @State private var rowTracker = ReadingRowTracker()
 
     var body: some View {
         GeometryReader { outer in
@@ -436,9 +490,12 @@ struct ReadingLinesList<Header: View, BelowLine: View>: View {
                     .padding(.top, 8)
                     .padding(.bottom, bottomPadding)
                 }
-                .coordinateSpace(name: space)
+                .coordinateSpace(name: readingSpace)
                 .onPreferenceChange(LineFramesKey.self) { frames in
                     reportVisible(frames, height: outer.size.height)
+                }
+                .onPreferenceChange(ReadingRowKey.self) { info in
+                    followReadingRow(info, tracker: rowTracker, height: outer.size.height, proxy: proxy)
                 }
                 .onAppear {
                     if let jumpToLine {
@@ -486,7 +543,7 @@ struct ReadingLinesList<Header: View, BelowLine: View>: View {
         .id(index)
         .background(
             GeometryReader { geometry in
-                let frame = geometry.frame(in: .named(space))
+                let frame = geometry.frame(in: .named(readingSpace))
                 Color.clear.preference(key: LineFramesKey.self, value: [index: frame.minY...max(frame.minY, frame.maxY)])
             }
         )
@@ -519,25 +576,33 @@ private struct ReadingSingleLine: View {
     let onTap: (() -> Void)?
     let onMarkClick: ((String) -> Void)?
     let bottomPadding: CGFloat
+    @State private var rowTracker = ReadingRowTracker()
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Color.clear.frame(height: 16).id("top")
-                    ZStack(alignment: .top) {
-                        lineGroup(focusLine)
-                            .id(focusLine)
-                            .transition(.opacity)
+        GeometryReader { outer in
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Color.clear.frame(height: 16).id("top")
+                        ZStack(alignment: .top) {
+                            lineGroup(focusLine)
+                                .id(focusLine)
+                                .transition(.opacity)
+                        }
+                        .animation(.easeInOut(duration: 0.2), value: focusLine)
                     }
-                    .animation(.easeInOut(duration: 0.2), value: focusLine)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 8)
+                    .padding(.bottom, bottomPadding)
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-                .padding(.bottom, bottomPadding)
-            }
-            .onChange(of: focusLine) { _ in
-                withAnimation { proxy.scrollTo("top", anchor: .top) }
+                .coordinateSpace(name: readingSpace)
+                .onChange(of: focusLine) { _ in
+                    withAnimation { proxy.scrollTo("top", anchor: .top) }
+                }
+                // Câu dài quá màn hình thì cuộn theo hàng chữ đang đọc.
+                .onPreferenceChange(ReadingRowKey.self) { info in
+                    followReadingRow(info, tracker: rowTracker, height: outer.size.height, proxy: proxy)
+                }
             }
         }
         .modifier(TapToSelect(enabled: onTap != nil, action: { onTap?() }))
@@ -595,6 +660,8 @@ struct ReadingLineRow: View, Equatable {
     let marksClickable: Bool
     let onSelect: () -> Void
     let onMarkClick: (String) -> Void
+    /// Khoảng cách từ đầu dòng tới hàng chữ đang đọc (dòng đang đọc), để câu dài thì cuộn theo hàng đó.
+    @State private var rowOffset: CGFloat = 0
 
     static func == (lhs: ReadingLineRow, rhs: ReadingLineRow) -> Bool {
         lhs.line == rhs.line && lhs.afterHeading == rhs.afterHeading && lhs.position == rhs.position &&
@@ -638,9 +705,64 @@ struct ReadingLineRow: View, Equatable {
 
     private var lineText: some View {
         styledText
-            .lineSpacing(size * ((appearance.wideSpacing ? wideLineHeightFactor : lineHeightFactor) - 1.2))
+            .lineSpacing(lineGap)
             .multilineTextAlignment(textAlignment)
             .fixedSize(horizontal: false, vertical: true)
+            .background(alignment: .topLeading) { readingRowProbe }
+    }
+
+    /// Khoảng giãn giữa hai hàng chữ: giãn dòng (thường hay rộng) trừ chiều cao vốn có của hàng chữ.
+    private var lineGap: CGFloat {
+        size * ((appearance.wideSpacing ? wideLineHeightFactor : lineHeightFactor) - 1.2)
+    }
+
+    /// Chiều cao một hàng chữ của dòng, chưa kể khoảng giãn dòng.
+    private var rowHeight: CGFloat { size * kindScale * 1.2 }
+
+    /**
+     Hàng chữ đang đọc của dòng đang đọc: phần đã đọc được dựng lại vô hình, cùng bề ngang và kiểu chữ, nên chiều cao của
+     nó cho biết hàng chữ đang đọc cách đầu dòng bao xa. Ở đó đặt một mốc để khung cuộn theo được hàng chữ đang đọc khi
+     câu dài hơn cả màn hình (như bản Android).
+     */
+    @ViewBuilder
+    private var readingRowProbe: some View {
+        if let position, position.readChars > 0 {
+            let readChars = min(position.readChars, line.text.length)
+            ZStack(alignment: .topLeading) {
+                Text(attributedLine(limit: readChars))
+                    .font(lineFont(scale: 1, italic: line.kind == .note))
+                    .lineSpacing(lineGap)
+                    .multilineTextAlignment(textAlignment)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .hidden()
+                    .background(
+                        GeometryReader { geometry in
+                            Color.clear.preference(key: ReadPartHeightKey.self, value: geometry.size.height)
+                        }
+                    )
+                VStack(spacing: 0) {
+                    Color.clear.frame(width: 1, height: rowOffset)
+                    Color.clear
+                        .frame(width: 1, height: 1)
+                        .id(readingRowAnchor)
+                        .background(
+                            GeometryReader { geometry in
+                                Color.clear.preference(
+                                    key: ReadingRowKey.self,
+                                    value: ReadingRowInfo(line: position.line, offset: rowOffset,
+                                                          top: geometry.frame(in: .named(readingSpace)).minY)
+                                )
+                            }
+                        )
+                }
+            }
+            .onPreferenceChange(ReadPartHeightKey.self) { height in
+                let offset = max(0, height - rowHeight)
+                if abs(offset - rowOffset) > 0.5 { rowOffset = offset }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// Chữ của dòng, theo từng đoạn: chỗ đã điền, lời nhắc, ghi chú, phần đã đọc, chữ đang tụng; rồi "Lần 2/3" và chuông.
@@ -665,8 +787,11 @@ struct ReadingLineRow: View, Equatable {
         return text.font(lineFont(scale: 1, italic: line.kind == .note))
     }
 
-    /// Lời của dòng thành chữ nhiều kiểu, cắt theo vị trí UTF-16 của ghi chú, chỗ đánh dấu và phần đã đọc.
-    private func attributedLine() -> AttributedString {
+    /**
+     Lời của dòng thành chữ nhiều kiểu, cắt theo vị trí UTF-16 của ghi chú, chỗ đánh dấu và phần đã đọc; [limit] thì chỉ
+     lấy tới vị trí đó (phần đã đọc).
+     */
+    private func attributedLine(limit: Int? = nil) -> AttributedString {
         let length = line.text.length
         let readChars = position.map { $0.readChars > 0 ? min($0.readChars, length) : 0 } ?? 0
         let currentWordStart: Int
@@ -688,6 +813,7 @@ struct ReadingLineRow: View, Equatable {
         let points = cuts.sorted()
         var result = AttributedString()
         for (start, end) in zip(points, points.dropFirst()) where end > start {
+            if let limit, end > limit { break }
             result += segment(start, end, readChars: readChars, currentWordStart: currentWordStart)
         }
         return result
