@@ -310,8 +310,8 @@ private struct ResumeRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colors.surfaceContainerHigh))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colors.surfaceContainerHigh))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressableStyle())
     }

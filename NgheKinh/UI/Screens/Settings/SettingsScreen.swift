@@ -26,7 +26,7 @@ struct SettingsScreen: View {
                     FlowLayout(spacing: 8, lineSpacing: 8) {
                         ForEach(ThemeMode.allCases, id: \.self) { mode in
                             ChoiceChip(label: mode.label, selected: userData.themeMode == mode, minHeight: 44,
-                                       style: .titleSmall, showsCheck: true) {
+                                       style: .titleSmall) {
                                 userData.setThemeMode(mode)
                             }
                         }
@@ -202,9 +202,9 @@ private struct TextSizeCard: View {
                             .foregroundColor(selected ? colors.onPrimary : colors.onSurface)
                             .padding(.bottom, 10)
                             .frame(maxWidth: .infinity, minHeight: 64, alignment: .bottom)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(selected ? colors.primary : colors.surface))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .strokeBorder(selected ? colors.primary : colors.outline, lineWidth: 1))
                             .contentShape(Rectangle())
                     }
@@ -247,7 +247,7 @@ private struct StepButton: View {
     @Environment(\.appColors) private var colors
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: action) {
             VStack(spacing: 0) {
                 // Ô cao cố định cho "A−" nhỏ và "A+" lớn, để hai nút cao bằng nhau.
@@ -285,11 +285,11 @@ private struct ReminderCard: View {
     var body: some View {
         SettingsCard(title: "Nhắc tụng kinh") {
             SwitchRow(title: "Nhắc mỗi ngày", description: "Tới giờ thì nhắc tụng kinh, kèm bài đang tụng dở.",
-                      isOn: binding(\.daily))
+                      titleStyle: .bodyLarge, verticalPadding: 8, isOn: binding(\.daily))
             SwitchRow(title: "Nhắc ngày rằm, mùng 1, ngày vía",
                       description: "Vía Bồ Tát Địa Tạng (30/7), vía Phật Dược Sư (30/9), vía Phật A Di Đà (17/11 âm" +
                           " lịch), kèm bài kinh hợp ngày.",
-                      isOn: binding(\.specialDays))
+                      titleStyle: .bodyLarge, verticalPadding: 8, isOn: binding(\.specialDays))
             if settings.enabled {
                 Text("Giờ nhắc: \(timeLabel(settings.hour, settings.minute))").appFont(.titleSmall)
                     .foregroundColor(colors.onSurface).padding(.top, 8)
@@ -494,7 +494,7 @@ private struct SourceCard: View {
                 .foregroundColor(colors.onErrorContainer)
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(colors.errorContainer))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colors.errorContainer))
                 .padding(.top, 8)
             }
             HStack(spacing: 4) {

@@ -40,7 +40,8 @@ struct PrayerCard: View {
                     Image(systemName: "chevron.right").foregroundColor(colors.onSurfaceVariant)
                 }
                 if let meaning = prayer.meaning {
-                    Text(meaning.trimmingCharacters(in: .whitespaces))
+                    // Chữ cuối đi cùng chữ trước nó, để dòng cuối không chỉ còn một chữ lẻ như "lộc.".
+                    Text(replaceLastSpace(meaning.trimmingCharacters(in: .whitespaces)))
                         .appFont(.bodyLarge)
                         .foregroundColor(colors.onSurface)
                         .multilineTextAlignment(.leading)
@@ -83,6 +84,12 @@ private func keepPhrasesTogether(_ text: String) -> String {
     text.components(separatedBy: ", ")
         .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }
         .joined(separator: ", ")
+}
+
+/// Đổi khoảng trắng cuối cùng thành khoảng trắng không ngắt dòng.
+private func replaceLastSpace(_ text: String) -> String {
+    guard let range = text.range(of: " ", options: .backwards) else { return text }
+    return text.replacingCharacters(in: range, with: "\u{00A0}")
 }
 
 /**

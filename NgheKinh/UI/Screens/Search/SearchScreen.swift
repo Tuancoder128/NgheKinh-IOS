@@ -368,7 +368,7 @@ private struct SearchLinkRow: View {
                 Image(systemName: "play.circle.fill").font(.system(size: 30)).foregroundColor(.white.opacity(0.92))
             }
             .frame(width: 112, height: 63)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 }

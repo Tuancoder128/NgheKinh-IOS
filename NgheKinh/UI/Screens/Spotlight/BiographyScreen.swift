@@ -232,8 +232,8 @@ private struct NeighborCard: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: alignEnd ? .trailing : .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colors.surfaceContainerLow))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colors.surfaceContainerLow))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(PressableStyle())
     }

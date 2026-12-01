@@ -422,6 +422,7 @@ private struct LyricsPanel: View {
                 onSelectLine: onSync,
                 onMarkClick: nil,
                 bottomPadding: 8,
+                horizontalPadding: 0,
                 jumpToLine: nil,
                 onJumpHandled: {},
                 onVisibleLinesChange: { _ in },

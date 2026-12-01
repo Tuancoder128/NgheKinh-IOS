@@ -410,6 +410,8 @@ struct ReadingLinesList<Header: View, BelowLine: View>: View {
     let onSelectLine: ((Int) -> Void)?
     let onMarkClick: ((String) -> Void)?
     let bottomPadding: CGFloat
+    /// Lề hai bên: màn hình đọc chừa 12; lời kinh ở màn hình đang phát đã có lề của màn hình nên không chừa thêm.
+    var horizontalPadding: CGFloat = 12
     let jumpToLine: Int?
     let onJumpHandled: () -> Void
     let onVisibleLinesChange: (ClosedRange<Int>) -> Void
@@ -430,7 +432,7 @@ struct ReadingLinesList<Header: View, BelowLine: View>: View {
                             row(index)
                         }
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, horizontalPadding)
                     .padding(.top, 8)
                     .padding(.bottom, bottomPadding)
                 }
@@ -879,7 +881,7 @@ private struct FollowControls: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colors.secondaryContainer))
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colors.secondaryContainer))
                         .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
                 }
                 // Chữ to quá thì hai nút không vừa một hàng: nút sau xuống hàng dưới.

@@ -106,8 +106,8 @@ private struct DedicationCard: View {
                 .appFont(.bodyLarge)
                 .focused($focused)
                 .padding(12)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(colors.surface))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(colors.surface))
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .strokeBorder(focused ? colors.primary : colors.outline, lineWidth: focused ? 2 : 1))
                 .foregroundColor(colors.onSurface)
             }
@@ -119,8 +119,7 @@ private struct DedicationCard: View {
                         label: suggestion,
                         selected: chosen.contains { $0.caseInsensitiveCompare(suggestion) == .orderedSame },
                         minHeight: 44,
-                        style: .titleSmall,
-                        showsCheck: true
+                        style: .titleSmall
                     ) {
                         names = toggled(names, suggestion)
                     }

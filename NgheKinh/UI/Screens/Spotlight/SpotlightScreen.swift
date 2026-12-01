@@ -162,7 +162,7 @@ private struct PortraitStage: View {
                 LeafWatermark()
             }
         )
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
@@ -324,7 +324,7 @@ private struct PortraitPage: View {
 
     private var card: some View {
         let person = page.person
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
         return ZStack(alignment: .bottomLeading) {
             Color.black.opacity(0.25)
             // Lá Bồ-đề chờ ảnh tải xong, hoặc khi không có mạng.

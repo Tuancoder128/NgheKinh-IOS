@@ -157,6 +157,6 @@ struct NoteCard: View {
         }
         .foregroundColor(colors.onSecondaryContainer)
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colors.secondaryContainer))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colors.secondaryContainer))
     }
 }

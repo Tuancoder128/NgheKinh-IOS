@@ -334,7 +334,7 @@ private struct SessionEndMarker: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(colors.tertiaryContainer))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colors.tertiaryContainer))
         .padding(.horizontal, 8)
         .padding(.vertical, 12)
     }
@@ -409,7 +409,7 @@ private struct ContentsSheet: View {
             FlowLayout(spacing: 8, lineSpacing: 8) {
                 ForEach(dailyMinuteChoices, id: \.self) { minutes in
                     ChoiceChip(label: dailyMinutesLabel(minutes), selected: minutes == dailyMinutes, minHeight: 52,
-                               style: .titleMedium, showsCheck: true) {
+                               style: .titleMedium) {
                         onDailyMinutesChange(minutes)
                     }
                 }

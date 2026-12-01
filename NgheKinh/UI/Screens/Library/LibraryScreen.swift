@@ -98,8 +98,8 @@ struct LibraryScreen: View {
             Button("Không xoá", role: .cancel) {}
             Button("Xoá", role: .destructive) { userData.clearRecents() }
         } message: {
-            Text("Các bài trong mục Nghe gần đây sẽ không còn hiện ở đây. Bài đang nghe dở và các bài đã lưu vẫn giữ" +
-                 " nguyên.")
+            Text("Các bài trong mục Nghe gần đây sẽ không còn hiện ở đây và ở Trang chủ. Bài đang nghe dở và các bài đã" +
+                 " lưu vẫn giữ nguyên.")
         }
     }
 }

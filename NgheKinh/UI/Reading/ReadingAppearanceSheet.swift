@@ -96,7 +96,7 @@ private struct LayoutChoice: View {
     @Environment(\.appColors) private var colors
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(layout.label)
@@ -131,7 +131,7 @@ private struct ThemeChoice: View {
     @Environment(\.appColors) private var colors
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         Button(action: action) {
             VStack(spacing: 6) {
                 VStack(spacing: 4) {
@@ -160,29 +160,38 @@ private struct ThemeChoice: View {
     }
 }
 
-/// Một dòng bật tắt: tên to, lời giải thích nhỏ, công tắc bên phải; chạm cả dòng cũng được.
+/**
+ Một dòng bật tắt: tên to, lời giải thích nhỏ, công tắc bên phải; chạm cả dòng cũng được.
+
+ - titleStyle: cỡ chữ của tên (bảng "Cách hiện chữ" dùng chữ tiêu đề, thẻ "Nhắc tụng kinh" dùng chữ thường như bản Android)
+ */
 struct SwitchRow: View {
     let title: String
     let description: String?
+    let titleStyle: AppTextStyle
+    let verticalPadding: CGFloat
     @Binding var isOn: Bool
     @Environment(\.appColors) private var colors
 
-    init(title: String, description: String? = nil, isOn: Binding<Bool>) {
+    init(title: String, description: String? = nil, titleStyle: AppTextStyle = .titleMedium,
+         verticalPadding: CGFloat = 10, isOn: Binding<Bool>) {
         self.title = title
         self.description = description
+        self.titleStyle = titleStyle
+        self.verticalPadding = verticalPadding
         _isOn = isOn
     }
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).appFont(.titleMedium).foregroundColor(colors.onSurface)
+                Text(title).appFont(titleStyle).foregroundColor(colors.onSurface)
                 if let description {
                     Text(description).appFont(.bodyMedium).foregroundColor(colors.onSurfaceVariant)
                 }
             }
         }
         .tint(colors.primary)
-        .padding(.vertical, 10)
+        .padding(.vertical, verticalPadding)
     }
 }
