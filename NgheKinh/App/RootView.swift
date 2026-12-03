@@ -10,6 +10,15 @@ private struct BottomBarsHeightKey: PreferenceKey {
     }
 }
 
+/// Phần đáy màn hình nằm dưới các thanh ở đáy: vùng của vạch Home, hay bàn phím khi đang gõ chữ.
+private struct BelowBottomBarsKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 /**
  Khung của cả app (như AppRoot của bản Android): tab đang chọn và các màn hình con, các thanh ở đáy (thẻ báo mạng,
  thanh phát nhỏ, thanh điều hướng), màn hình đang phát mở đè lên tất cả, thông báo ngắn, thẻ "Nghe tiếp từ…", và màn
@@ -30,6 +39,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var bottomBarsHeight: CGFloat = 0
+    @State private var belowBottomBars: CGFloat = 0
     @State private var loadingVisible = true
     @State private var loadingContentOpacity = 1.0
 
@@ -101,6 +111,15 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: showPlayer)
         .onPreferenceChange(BottomBarsHeightKey.self) { bottomBarsHeight = $0 }
+        .onPreferenceChange(BelowBottomBarsKey.self) { below in
+            // Bàn phím hiện lên hay ẩn đi thì thanh điều hướng dời theo cho êm; lần đo đầu và lúc xoay màn hình thì đặt
+            // ngay, không trượt.
+            if max(below, belowBottomBars) > Self.keyboardMinHeight {
+                withAnimation(.easeInOut(duration: 0.25)) { belowBottomBars = below }
+            } else {
+                belowBottomBars = below
+            }
+        }
         .environment(\.appColors, colors)
         .environment(\.textScale, combinedTextScale(userData.appTextSize, dynamicTypeSize))
         .environmentObject(container)
@@ -153,6 +172,22 @@ struct RootView: View {
 
     // MARK: - Các thanh ở đáy
 
+    /// Phần đáy dưới các thanh cao hơn thế này là bàn phím: vùng vạch Home cao nhiều nhất 34 điểm (cầm ngang 21 điểm).
+    private static let keyboardMinHeight: CGFloat = 40
+
+    /**
+     Khoảng đệm dưới thanh điều hướng, tính từ mép trên vùng an toàn ở đáy; số âm là thanh lấn xuống vùng đó. Máy có
+     vạch Home: mép dưới thanh cách mép màn hình 20 điểm, ngay trên vạch Home như thanh tab nổi của iOS, chứ không đứng
+     trên cả vùng an toàn của vạch Home (34 điểm) rồi cách thêm 8 điểm, trông lơ lửng. Hạ thấp hơn nữa thì vạch Home đè
+     lên thanh và góc bo của màn hình cắt vào góc thanh. Máy có nút Home: cách đáy 8 điểm như bản Android. Khi các thanh
+     đứng trên bàn phím (đang gõ chữ) thì thanh điều hướng vẫn cách bàn phím 8 điểm như trước.
+     */
+    private var navBarBottomPadding: CGFloat {
+        let below = belowBottomBars
+        if below > Self.keyboardMinHeight { return 8 }
+        return min(max(below, 8), 20) - below
+    }
+
     private func bottomBars(_ colors: AppColors) -> some View {
         let reading = router.isReading
         let mini = player.nowPlaying.miniPlayerState(catalog.catalog)
@@ -178,7 +213,7 @@ struct RootView: View {
                 BottomNavBar(selected: router.tab, onSelect: { router.select($0) })
                     .padding(.horizontal, 10)
                     .padding(.top, 4)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, navBarBottomPadding)
             }
         }
         // Màn tụng, văn khấn: thanh phát nhỏ nằm trên nền trơn, nền trang trí không lộ ra quanh thanh.
@@ -188,6 +223,16 @@ struct RootView: View {
         .background(
             GeometryReader { geometry in
                 Color.clear.preference(key: BottomBarsHeightKey.self, value: geometry.size.height)
+            }
+        )
+        // Đo phần đáy màn hình dưới các thanh: khung bên trong kéo xuống tận mép màn hình, phần cao thêm chính là
+        // phần đáy đó (vùng vạch Home, hay bàn phím khi đang gõ chữ).
+        .background(
+            GeometryReader { bars in
+                GeometryReader { toEdge in
+                    Color.clear.preference(key: BelowBottomBarsKey.self, value: toEdge.size.height - bars.size.height)
+                }
+                .ignoresSafeArea(edges: .bottom)
             }
         )
         .animation(.easeInOut(duration: 0.25), value: model.networkNotice)
